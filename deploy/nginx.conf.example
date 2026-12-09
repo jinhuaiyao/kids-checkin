@@ -1,0 +1,34 @@
+# Nginx 反向代理示例（已经有 Nginx 的服务器用这个，不用自带的 Caddy）。
+# 1. 把 checkin.example.com、证书路径、端口 8092 改成你自己的
+# 2. 放到 /etc/nginx/conf.d/checkin.conf，然后：sudo nginx -t && sudo systemctl reload nginx
+server {
+    listen 80;
+    listen [::]:80;
+    server_name checkin.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name checkin.example.com;
+
+    # Let's Encrypt（certbot）证书，或 Cloudflare 源站证书
+    ssl_certificate     /etc/letsencrypt/live/checkin.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/checkin.example.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    client_max_body_size 1m;
+    gzip on;
+    gzip_types application/javascript text/css application/json image/svg+xml;
+
+    location / {
+        proxy_pass http://127.0.0.1:8092;      # 和 .env 里的 APP_PORT 一致
+        proxy_redirect off;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # 真实访客 IP（用于登录失败限速）。直连用 $remote_addr；
+        # 域名走 Cloudflare 代理（橙色云朵）时改成 $http_cf_connecting_ip
+        proxy_set_header X-Forwarded-For $remote_addr;
+    }
+}

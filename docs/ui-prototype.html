@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>星星打卡</title>
+<style>
+:root{
+  --bg:#FFF8EC; --card:#FFFFFF; --ink:#2D2A32; --muted:#8A8494; --line:#F0E6D6;
+  --brand:#FF8A3D; --brand-soft:#FFE3CC; --star:#FFC233;
+  --ok:#2BB673; --ok-soft:#DDF5E8; --wait:#F5A623; --wait-soft:#FFF1D6;
+  --no:#F2545B; --no-soft:#FDE2E3; --blue:#4F8CFF; --blue-soft:#E3EDFF;
+  --radius:20px; --shadow:0 6px 18px rgba(120,80,20,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#EFE6D8;color:var(--ink);font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;min-height:100vh}
+.app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:90px;box-shadow:0 0 40px rgba(0,0,0,.08)}
+button{font:inherit;border:0;cursor:pointer;background:none;color:inherit}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px}
+.logo{font-weight:800;font-size:18px;display:flex;align-items:center;gap:6px}
+.role-switch{display:flex;background:#fff;border-radius:999px;padding:3px;box-shadow:var(--shadow)}
+.role-switch button{padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted)}
+.role-switch button.on{background:var(--ink);color:#fff}
+.wrap{padding:8px 16px}
+.hero{background:linear-gradient(135deg,#FFB45E,#FF7A45);color:#fff;border-radius:26px;padding:18px;box-shadow:0 10px 24px rgba(255,122,69,.3);position:relative;overflow:hidden}
+.hero.parent{background:linear-gradient(135deg,#5B7CFA,#7F5AF0);box-shadow:0 10px 24px rgba(91,124,250,.3)}
+.hero:after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero-row{display:flex;align-items:center;gap:12px}
+.avatar{width:54px;height:54px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:30px;flex:none}
+.hero h2{font-size:20px}
+.hero .sub{opacity:.9;font-size:13px;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stat{background:rgba(255,255,255,.2);border-radius:14px;padding:8px 10px;text-align:center}
+.stat b{font-size:20px;display:block}
+.stat span{font-size:11px;opacity:.9}
+.lv{margin-top:12px;font-size:12px}
+.bar{height:8px;background:rgba(255,255,255,.3);border-radius:99px;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .5s}
+.sec-title{display:flex;justify-content:space-between;align-items:baseline;margin:20px 2px 10px}
+.sec-title h3{font-size:17px}
+.sec-title small{color:var(--muted);font-size:12px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+.task{display:flex;align-items:center;gap:12px;margin-bottom:10px;border:2px solid transparent;transition:.2s}
+.task.approved{border-color:var(--ok-soft)}
+.task.rejected{border-color:var(--no-soft)}
+.ticon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex:none;background:var(--brand-soft)}
+.tinfo{flex:1;min-width:0}
+.tinfo b{font-size:15px;display:block}
+.tinfo .meta{font-size:12px;color:var(--muted);margin-top:3px}
+.tinfo .reason{font-size:12px;color:var(--no);margin-top:4px}
+.tinfo .note{font-size:12px;color:var(--muted);margin-top:4px;background:#FAF6EF;padding:4px 8px;border-radius:8px;display:inline-block}
+.btn{padding:9px 14px;border-radius:12px;font-weight:700;font-size:13px;white-space:nowrap}
+.btn-go{background:var(--brand);color:#fff;box-shadow:0 4px 10px rgba(255,138,61,.35)}
+.btn-go:active{transform:scale(.96)}
+.tag{padding:7px 10px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap}
+.tag.pending{background:var(--wait-soft);color:var(--wait)}
+.tag.approved{background:var(--ok-soft);color:var(--ok)}
+.btn-ok{background:var(--ok);color:#fff}
+.btn-no{background:var(--no-soft);color:var(--no)}
+.btn-ghost{background:#F4EEE4;color:var(--ink)}
+.btn-full{width:100%;padding:13px;border-radius:14px;font-size:15px}
+.progress-card{display:flex;align-items:center;gap:16px;margin-top:14px}
+.ring{width:74px;height:74px;flex:none;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:16px}
+.legend{font-size:13px;line-height:1.9}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.day{font-size:11px;color:var(--muted)}
+.day i{display:grid;place-items:center;height:34px;border-radius:10px;margin-top:4px;font-style:normal;font-size:16px;background:#F4EEE4}
+.day i.full{background:var(--ok);color:#fff}.day i.part{background:var(--wait-soft)}.day i.today{outline:2px dashed var(--brand)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.reward{text-align:center;padding:16px 10px}
+.reward .ri{font-size:38px}
+.reward b{display:block;margin:6px 0 2px;font-size:14px}
+.reward .cost{font-size:13px;color:var(--brand);font-weight:700;margin-bottom:10px}
+.reward .btn{width:100%}
+.btn:disabled{background:#EEE7DC;color:#B6AEA2;box-shadow:none;cursor:not-allowed}
+.badge{text-align:center;padding:14px 6px}
+.badge .bi{font-size:34px}
+.badge b{display:block;font-size:13px;margin-top:6px}
+.badge small{font-size:11px;color:var(--muted)}
+.badge.locked .bi{filter:grayscale(1);opacity:.3}
+.badge.locked b{color:var(--muted)}
+.list-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list-row:last-child{border:0}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:14px}
+.empty div{font-size:40px;margin-bottom:6px}
+.review{margin-bottom:10px}
+.review .top{display:flex;gap:12px;align-items:center}
+.review .acts{display:flex;gap:8px;margin-top:12px}
+.review .acts .btn{flex:1;padding:10px}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--blue-soft);color:var(--blue);font-weight:700;margin-left:6px;vertical-align:2px}
+.form{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.form input,.form select{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);font:inherit;font-size:14px;background:#FFFCF7}
+.form input.small{flex:0 0 70px}
+.del{color:var(--muted);font-size:18px;padding:4px 8px}
+.rule{font-size:13px;line-height:1.8;color:#5A5462}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#fff;display:flex;justify-content:space-around;padding:8px 0 calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:5}
+.tabbar button{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--muted);gap:2px;padding:2px 6px;position:relative}
+.tabbar button span{font-size:22px;filter:grayscale(1);opacity:.6}
+.tabbar button.on{color:var(--ink);font-weight:700}
+.tabbar button.on span{filter:none;opacity:1}
+.tabbar .num{position:absolute;top:-2px;right:8px;background:var(--no);color:#fff;font-size:10px;border-radius:99px;min-width:16px;height:16px;line-height:16px;padding:0 4px}
+.mask{position:fixed;inset:0;background:rgba(30,20,10,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.mask.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:440px;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:up .25s ease}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.sheet h3{font-size:18px;margin-bottom:4px}
+.sheet p{color:var(--muted);font-size:13px;margin-bottom:14px}
+.sheet textarea,.sheet input{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-size:15px;background:#FFFCF7;resize:none}
+.photo{border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center;color:var(--muted);font-size:13px;margin:10px 0 14px}
+.pin{letter-spacing:14px;text-align:center;font-size:26px!important;font-weight:800}
+.toast{position:fixed;top:20px;left:50%;transform:translate(-50%,-80px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;font-weight:600;transition:.3s;z-index:30;white-space:nowrap}
+.toast.show{transform:translate(-50%,0)}
+.burst{position:fixed;font-size:24px;pointer-events:none;z-index:40;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(200deg);opacity:0}}
+/* 两周打卡表 */
+.gwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;border-radius:18px;box-shadow:var(--shadow)}
+.grid{border-collapse:separate;border-spacing:0;font-size:13px}
+.grid th,.grid td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:center;min-width:40px;height:40px;padding:0}
+.grid th{font-size:12px;color:var(--muted);font-weight:700;height:46px;line-height:1.25}
+.grid th small{display:block;font-size:10px;font-weight:500}
+.grid .tn{position:sticky;left:0;background:#fff;z-index:2;text-align:left;padding:0 10px;min-width:150px;white-space:nowrap;font-weight:600;color:var(--ink);box-shadow:3px 0 6px rgba(0,0,0,.05)}
+.grid th.tn{color:var(--muted)}
+.grid .we{background:#FFFBF4}
+.grid .tdc{background:#FFEBDB}
+.grid th.tdc{color:var(--brand)}
+.grid td{cursor:pointer}
+.must{font-style:normal;font-size:10px;background:var(--brand);color:#fff;border-radius:5px;padding:1px 4px;margin-left:5px;vertical-align:1px}
+.ck{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;font-weight:900;font-size:15px;box-sizing:border-box}
+.ck.ok{background:var(--ok);color:#fff}
+.ck.pend{background:var(--wait-soft);color:var(--wait);border:1.5px dashed var(--wait)}
+.ck.rej{background:var(--no-soft);color:var(--no)}
+.ck.can{border:1.5px dashed #E8A774;background:#fff}
+.ck.sm{width:16px;height:16px;font-size:10px;border-radius:5px;margin-right:4px;vertical-align:-3px}
+.sumrow td{font-size:12px;color:var(--brand);font-weight:800;height:34px;border-bottom:0}
+.sumrow .tn{color:var(--brand)}
+.mtag{font-size:11px;padding:4px 9px;border-radius:99px;background:#F4EEE4;color:var(--muted);font-weight:700;flex:none}
+.mtag.on{background:var(--brand);color:#fff}
+.form select{flex:0 0 76px;padding:10px 8px;border-radius:12px;border:1.5px solid var(--line);font:inherit;font-size:14px;background:#FFFCF7}
+/* 打印：只输出一张和纸质表一样的表格 */
+#printSheet{display:none;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#000;background:#fff}
+#printSheet h2{text-align:center;font-size:18px;margin:4px 0 14px}
+#printSheet table{border-collapse:collapse;width:100%}
+#printSheet th,#printSheet td{border:1px solid #999;height:33px;text-align:center;font-size:18px;font-weight:700}
+#printSheet th{font-size:13px;line-height:1.2}
+#printSheet th small{display:block;font-size:9px;color:#666;font-weight:400}
+#printSheet .no{background:#ddd;width:28px;font-size:13px}
+#printSheet .pn{text-align:left;padding:0 6px;white-space:nowrap;width:1%;font-size:13px;font-weight:400}
+#printSheet th.pn{font-weight:700}
+#printSheet .pfoot{font-size:12px;margin-top:10px}
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  body{background:#fff}
+  .app,.mask,.toast{display:none!important}
+  #printSheet{display:block}
+}
+/* 回顾页 */
+.seg{display:flex;background:#fff;border-radius:14px;padding:4px;box-shadow:var(--shadow);margin-top:6px}
+.seg button{flex:1;padding:9px;border-radius:10px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--brand);color:#fff}
+.pnav{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 12px}
+.pnav button{width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:var(--shadow);font-size:20px;line-height:1}
+.pnav button:disabled{opacity:.3;cursor:default}
+.pnav div{text-align:center}
+.pnav b{font-size:17px;display:block}
+.pnav small{font-size:12px;color:var(--muted)}
+.sum{background:linear-gradient(135deg,#3CCB94,#1FA67A);color:#fff;border-radius:26px;padding:18px;box-shadow:0 10px 24px rgba(31,166,122,.3)}
+.sum-top{display:flex;justify-content:space-between;align-items:flex-start}
+.sum-top small{font-size:13px;opacity:.9}
+.big{font-size:46px;font-weight:800;line-height:1.1}
+.big em{font-size:20px;font-style:normal;margin-left:2px}
+.chip{background:rgba(255,255,255,.25);padding:5px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.praise{margin-top:6px;font-size:14px;font-weight:600}
+.sum .stats{grid-template-columns:repeat(4,1fr)}
+.sum .stat b{font-size:17px}
+.bars{display:flex;gap:8px;align-items:stretch;height:150px}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bcol small{font-size:10px;color:var(--brand);font-weight:700;height:13px}
+.bcol span{font-size:11px;color:var(--muted)}
+.bcol span.td{color:var(--brand);font-weight:800}
+.btrack{flex:1;width:100%;background:#F4EEE4;border-radius:9px;display:flex;align-items:flex-end;overflow:hidden}
+.btrack i{width:100%;border-radius:9px;transition:height .4s}
+.l1{background:#FFD9A8}.l2{background:var(--wait)}.l3{background:var(--ok)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .h{font-size:11px;color:var(--muted);text-align:center;padding-bottom:2px}
+.cal .c{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;font-size:12px;background:#F4EEE4;color:#9A9183;font-weight:600}
+.cal .c.l1,.legend2 i.l1{background:#FFD9A8}
+.cal .c.l2,.legend2 i.l2{background:var(--wait)}
+.cal .c.l3,.legend2 i.l3{background:var(--ok)}
+.cal .c.l2,.cal .c.l3{color:#fff}
+.cal .c.fut{background:transparent;border:1.5px dashed var(--line);color:#CFC6B8}
+.cal .c.td{outline:2.5px solid var(--brand);outline-offset:1px}
+.legend2{display:flex;gap:12px;font-size:11px;color:var(--muted);margin-top:12px;flex-wrap:wrap}
+.legend2 i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:#F4EEE4}
+.hl{display:flex;gap:10px;padding:9px 0;font-size:14px;line-height:1.5;border-bottom:1px solid var(--line)}
+.hl:last-child{border:0}
+.hl>span{font-size:20px;flex:none}
+.hl small{color:var(--muted);font-size:12px;display:block}
+.trow{padding:8px 0}
+.trow .tt{display:flex;justify-content:space-between;font-size:14px}
+.trow .tt em{font-style:normal;font-size:12px;color:var(--muted)}
+.tbar{height:8px;background:#F4EEE4;border-radius:99px;overflow:hidden;margin-top:6px}
+.tbar i{display:block;height:100%;border-radius:99px}
+.letter{background:linear-gradient(135deg,#FFF0F3,#FFF8EC);border:2px solid #FFD6DF}
+.letter p{font-size:15px;line-height:1.7;margin-top:6px}
+.ta{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-size:14px;background:#FFFCF7;resize:none;margin:10px 0}
+.demo-note{font-size:11px;color:var(--muted);text-align:center;margin:20px 0 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="logo">⭐ 星星打卡</div>
+    <div class="role-switch">
+      <button id="r-kid" class="on" onclick="switchRole('kid')">🧒 孩子</button>
+      <button id="r-parent" onclick="switchRole('parent')">👨‍👩‍👧 家长</button>
+    </div>
+  </div>
+  <div id="view"></div>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+
+<div class="mask" id="mask" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<div id="printSheet"></div>
+
+<script>
+// ---------- 日期工具 ----------
+const pad=n=>String(n).padStart(2,'0');
+const dk=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- 模拟数据（正式版存在服务器 SQLite 里） ----------
+const S = {
+  role:'kid', tab:'today', ptab:'review',
+  kid:{name:'乐乐', avatar:'🐯', stars:86, totalEarned:236, streak:5},
+  // must=必做（决定完成率和全勤奖），选做=做了也有星星；p 只用于生成模拟历史
+  tasks:[
+    {id:1,icon:'🏫',name:'学校作业',stars:5,must:true,p:.95},
+    {id:2,icon:'📖',name:'读绘本故事',stars:3,must:true,p:.9},
+    {id:3,icon:'⚽',name:'踢球',stars:3,must:false,p:.35},
+    {id:4,icon:'💪',name:'拉吊环',stars:2,must:false,p:.45},
+    {id:5,icon:'🪢',name:'跳绳',stars:2,must:false,p:.55},
+    {id:6,icon:'🦶',name:'单脚跳',stars:1,must:false,p:.4},
+    {id:7,icon:'🔤',name:'增加单词量',stars:3,must:true,p:.85},
+    {id:8,icon:'📜',name:'增加古诗量',stars:3,must:true,p:.75},
+    {id:9,icon:'🔢',name:'做数学题',stars:3,must:true,p:.88},
+    {id:10,icon:'🔠',name:'做沪学习英语题',stars:2,must:false,p:.5},
+    {id:11,icon:'📕',name:'做语文题',stars:2,must:false,p:.5},
+    {id:12,icon:'💡',name:'做火花思维题',stars:2,must:false,p:.45},
+    {id:13,icon:'🧩',name:'做迷宫题、数独',stars:2,must:false,p:.35},
+    {id:14,icon:'🎨',name:'画画',stars:2,must:false,p:.4},
+    {id:15,icon:'📺',name:'看《螺丝钉》',stars:1,must:false,p:.6},
+    {id:16,icon:'✂️',name:'折纸',stars:1,must:false,p:.3},
+    {id:17,icon:'🏸',name:'打羽毛球',stars:3,must:false,p:.25},
+    {id:18,icon:'🎤',name:'讲课',stars:3,must:false,p:.3},
+    {id:19,icon:'🏓',name:'乒乓球颠球',stars:2,must:false,p:.4},
+  ],
+  records:{
+    1:{status:'approved',note:'语文数学都写完了',time:'17:40'},
+    2:{status:'approved',note:'读了《小熊很忙》',time:'19:20'},
+    3:{status:'approved',note:'和同学踢了半小时',time:'16:30'},
+    7:{status:'pending',note:'背了 5 个新单词',time:'19:05'},
+    17:{status:'pending',note:'',time:'18:10'},
+    9:{status:'rejected',note:'做完了',time:'18:30',reason:'还有两道题没做完哦'},
+  },
+  kview:'grid', pview:'list', gOff:0,   // 清单 / 两周打卡表；gOff=打卡表往前后翻几期
+  rewards:[
+    {id:1,icon:'📺',name:'看动画片 30 分钟',cost:20},
+    {id:2,icon:'🎮',name:'玩游戏 30 分钟',cost:30},
+    {id:3,icon:'🍦',name:'吃一个冰淇淋',cost:25},
+    {id:4,icon:'🎡',name:'周末去游乐园',cost:150},
+    {id:5,icon:'📚',name:'买一本新书',cost:60},
+    {id:6,icon:'🛌',name:'晚睡 30 分钟',cost:40},
+  ],
+  redemptions:[
+    {id:1,rewardId:3,status:'pending',time:'今天 16:10',date:dk(TODAY)},
+    {id:2,rewardId:1,status:'approved',time:'昨天 19:30',date:dk(addDays(TODAY,-1))},
+  ],
+  bonusToday:false,
+  notes:{},                 // 家长寄语，key = 周/月
+  rv:{mode:'week',off:0},   // 回顾页：周/月 + 往前翻几期
+};
+
+// ---------- 模拟过去 120 天的打卡历史 ----------
+const HIST={}, REDEEM_HIST=[];
+(function(){
+  let seed=20261203;const rnd=()=>(seed=(seed*1664525+1013904223)%4294967296)/4294967296;
+  const REASONS=['还没做完哦','字迹太潦草了','时间不够','再认真一点'];
+  const RW=[1,1,1,2,2,3,3,5,6];
+  for(let i=120;i>=1;i--){
+    const k=dk(addDays(TODAY,-i)),day={},off=rnd()<.05,boost=(120-i)/120*.12;
+    for(const t of S.tasks){const id=t.id;
+      if(off||rnd()>t.p+(t.must?boost-.06:0)){day[id]={s:'missed'};continue}
+      if(rnd()<.1){const ok=rnd()<.6;day[id]={s:ok?'approved':'rejected',rej:1,reason:REASONS[Math.floor(rnd()*4)]}}
+      else day[id]={s:'approved'};
+    }
+    HIST[k]=day;
+    if(i>1&&rnd()<.13)REDEEM_HIST.push({date:k,rewardId:RW[Math.floor(rnd()*RW.length)],status:'approved'});
+  }
+})();
+const DAYS=['一','二','三','四','五','六','日'];
+const LEVELS=['星星学徒','打卡小能手','自律小达人','坚持之星','超级小学霸','传奇星星王'];
+const $=s=>document.querySelector(s);
+const rec=id=>S.records[id]||{status:'todo'};
+const reward=id=>S.rewards.find(r=>r.id===id);
+
+const COLORS=['#FFE3CC','#E3EDFF','#F3E3FF','#DDF5E8','#E0F7FA','#FFF1D6'];
+S.tasks.forEach((t,i)=>t.color=COLORS[i%6]);
+const MUST=()=>S.tasks.filter(t=>t.must);
+const LV=[0,300,1000,2000,3500,5500];
+function levelInfo(t){let i=LV.length-1;while(t<LV[i])i--;const nx=LV[i+1];return{i,name:LEVELS[i],need:nx?nx-t:0,pct:nx?(t-LV[i])/(nx-LV[i])*100:100}}
+const taskOf=id=>S.tasks.find(t=>t.id===+id);
+
+// 某一天的统计：今天读实时数据，过去读历史
+function dayStat(d){
+  const k=dk(d),isToday=k===dk(TODAY);
+  if(d>TODAY)return{future:true,k};
+  let entries;
+  if(isToday)entries=S.tasks.map(t=>{const r=rec(t.id);return{id:t.id,s:r.status,rej:r.status==='rejected'?1:0,reason:r.reason}});
+  else{const h=HIST[k];if(!h)return{none:true,k};entries=Object.entries(h).map(([id,v])=>({id:+id,...v}))}
+  const isMust=e=>taskOf(e.id)?.must,me=entries.filter(isMust);
+  const total=me.length,ok=me.filter(e=>e.s==='approved').length,full=total>0&&ok===total;
+  const extra=entries.filter(e=>!isMust(e)&&e.s==='approved').length;
+  let stars=entries.filter(e=>e.s==='approved').reduce((a,e)=>a+(taskOf(e.id)?.stars||2),0);
+  if(full&&(!isToday||S.bonusToday))stars+=5;
+  return{k,isToday,entries,total,ok,extra,full,stars};
+}
+const lvl=s=>s.future||s.none||!s.total?'':s.full?'l3':s.ok/s.total>=.5?'l2':s.ok>0?'l1':'';
+
+function countBy(st){return S.tasks.filter(t=>rec(t.id).status===st).length}
+function pendingCount(){return countBy('pending')+S.redemptions.filter(r=>r.status==='pending').length}
+
+// ---------- 渲染 ----------
+function render(){
+  $('#r-kid').classList.toggle('on',S.role==='kid');
+  $('#r-parent').classList.toggle('on',S.role==='parent');
+  if(S.role==='kid'){
+    const map={today:kidToday,shop:kidShop,recap:()=>recap(false),me:kidMe};
+    $('#view').innerHTML=map[S.tab]();
+    $('#tabbar').innerHTML=tabBtn('today','📅','今日打卡')+tabBtn('shop','🎁','奖励商店')+tabBtn('recap','📊','成长回顾')+tabBtn('me','🏅','我的成就');
+  }else{
+    const map={review:parentReview,recap:()=>recap(true),tasks:parentTasks,rewards:parentRewards};
+    $('#view').innerHTML=map[S.ptab]();
+    const n=pendingCount();
+    $('#tabbar').innerHTML=tabBtn('review','✅','待审核',n)+tabBtn('recap','📊','周/月回顾')+tabBtn('tasks','📝','任务设置')+tabBtn('rewards','🎁','奖励设置');
+  }
+  const tc=document.querySelector('.gwrap th.tdc');if(tc)tc.closest('.gwrap').scrollLeft=tc.offsetLeft-170;
+}
+function tabBtn(k,icon,label,num){
+  const on=S.role==='kid'?S.tab===k:S.ptab===k;
+  return `<button class="${on?'on':''}" onclick="go('${k}')"><span>${icon}</span>${label}${num?`<em class="num">${num}</em>`:''}</button>`;
+}
+function go(k){S.role==='kid'?S.tab=k:S.ptab=k;render();scrollTo(0,0)}
+
+function hero(){
+  const k=S.kid, L=levelInfo(k.totalEarned), pct=L.pct;
+  return `<div class="wrap"><div class="hero">
+    <div class="hero-row"><div class="avatar">${k.avatar}</div>
+      <div><h2>${k.name}，今天也要加油！</h2><div class="sub">Lv.${L.i+1} ${L.name} · 累计 ⭐${k.totalEarned}</div></div></div>
+    <div class="stats">
+      <div class="stat"><b>⭐ ${k.stars}</b><span>可用星星</span></div>
+      <div class="stat"><b>🔥 ${k.streak}</b><span>连续打卡天</span></div>
+      <div class="stat"><b>🏆 ${badges().filter(b=>b.got).length}</b><span>获得勋章</span></div>
+    </div>
+    <div class="lv">${L.need?`距离下一级还差 ${L.need} 颗星`:'已经是最高等级啦！'}<div class="bar"><i style="width:${pct}%"></i></div></div>
+  </div>`;
+}
+
+function kidToday(){
+  if(S.kview==='grid')return hero()+viewToggle()+grid(false)+'</div>';
+  const must=MUST(),opts=S.tasks.filter(t=>!t.must),is=(t,s)=>rec(t.id).status===s;
+  const total=must.length, ok=must.filter(t=>is(t,'approved')).length, pend=must.filter(t=>is(t,'pending')).length, opt=opts.filter(t=>is(t,'approved')).length;
+  let optHdr=0;
+  const C=2*Math.PI*30, okLen=C*ok/total, pLen=C*pend/total;
+  const d=new Date(), dateStr=`${d.getMonth()+1}月${d.getDate()}日 星期${DAYS[(d.getDay()+6)%7]}`;
+  let h=hero()+viewToggle()+`
+  <div class="card progress-card">
+    <div class="ring"><svg width="74" height="74"><circle cx="37" cy="37" r="30" stroke="#F4EEE4" stroke-width="9" fill="none"/>
+      <circle cx="37" cy="37" r="30" stroke="var(--wait)" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${okLen+pLen} ${C}"/>
+      <circle cx="37" cy="37" r="30" stroke="var(--ok)" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${okLen} ${C}"/></svg>
+      <b>${ok}/${total}</b></div>
+    <div class="legend"><b style="font-size:15px">${dateStr}</b><br>
+      <span class="dot" style="background:var(--ok)"></span>必做已确认 ${ok}/${total} 项<br>
+      <span class="dot" style="background:var(--wait)"></span>等待家长确认 ${pend} 项<br>
+      <span class="dot" style="background:var(--blue)"></span>选做已完成 ${opt} 项</div>
+  </div>
+  <div class="sec-title"><h3>必做任务</h3><small>全部通过额外奖励 ⭐×5</small></div>`;
+  [...must,...opts].forEach(t=>{
+    if(!t.must&&!optHdr){optHdr=1;h+=`<div class="sec-title"><h3>选做任务</h3><small>做了也能拿星星</small></div>`}
+    const r=rec(t.id);
+    let right='';
+    if(r.status==='todo') right=`<button class="btn btn-go" onclick="openCheckin(${t.id})">去打卡</button>`;
+    if(r.status==='pending') right=`<span class="tag pending">⏳ 等家长确认</span>`;
+    if(r.status==='approved') right=`<span class="tag approved">✓ 已获得</span>`;
+    if(r.status==='rejected') right=`<button class="btn btn-go" onclick="openCheckin(${t.id})">重新打卡</button>`;
+    h+=`<div class="card task ${r.status}">
+      <div class="ticon" style="background:${t.color}">${t.icon}</div>
+      <div class="tinfo"><b>${t.name}</b><div class="meta">⭐ × ${t.stars}${r.time?` · ${r.time} 打卡`:''}</div>
+        ${r.status==='rejected'?`<div class="reason">💬 家长说：${r.reason}</div>`:''}</div>
+      ${right}</div>`;
+  });
+  return h+`<p class="demo-note">这是 UI 原型，数据仅保存在本页面</p></div>`;
+}
+
+function kidShop(){
+  let h=hero()+`<div class="sec-title"><h3>奖励商店</h3><small>兑换后需家长确认</small></div><div class="grid2">`;
+  S.rewards.forEach(r=>{
+    const can=S.kid.stars>=r.cost;
+    h+=`<div class="card reward"><div class="ri">${r.icon}</div><b>${r.name}</b><div class="cost">⭐ ${r.cost}</div>
+      <button class="btn btn-go" ${can?'':'disabled'} onclick="redeem(${r.id})">${can?'兑换':`还差 ${r.cost-S.kid.stars} 星`}</button></div>`;
+  });
+  h+=`</div><div class="sec-title"><h3>兑换记录</h3></div><div class="card">`;
+  if(!S.redemptions.length) h+=`<div class="empty">还没有兑换过</div>`;
+  [...S.redemptions].reverse().forEach(x=>{
+    const r=reward(x.rewardId);
+    const tag={pending:'<span class="tag pending">⏳ 等家长确认</span>',approved:'<span class="tag approved">✓ 已兑现</span>',rejected:'<span class="tag" style="background:var(--no-soft);color:var(--no)">已退回星星</span>'}[x.status];
+    h+=`<div class="list-row"><span style="font-size:24px">${r.icon}</span><div class="tinfo"><b>${r.name}</b><div class="meta">${x.time} · -${r.cost}⭐</div></div>${tag}</div>`;
+  });
+  return h+`</div></div>`;
+}
+
+function badges(){
+  const k=S.kid, allOk=MUST().every(t=>rec(t.id).status==='approved');
+  return [
+    {i:'🌱',n:'第一次打卡',d:'完成首次打卡',got:true},
+    {i:'🔥',n:'三天不断',d:'连续打卡 3 天',got:k.streak>=3},
+    {i:'⚡',n:'一周坚持',d:'连续打卡 7 天',got:k.streak>=7},
+    {i:'🌟',n:'百星达人',d:'累计获得 100 星',got:k.totalEarned>=100},
+    {i:'💯',n:'完美一天',d:'单日任务全部通过',got:allOk||Object.keys(HIST).some(k=>dayStat(new Date(k+'T00:00')).full)},
+    {i:'🎁',n:'第一次兑换',d:'兑换一个奖励',got:S.redemptions.some(r=>r.status==='approved')},
+    {i:'📚',n:'阅读小书虫',d:'阅读打卡 30 次',got:false},
+    {i:'👑',n:'月度之星',d:'连续打卡 30 天',got:k.streak>=30},
+    {i:'🚀',n:'五百星',d:'累计获得 500 星',got:k.totalEarned>=500},
+  ];
+}
+function kidMe(){
+  const mon=addDays(TODAY,-((TODAY.getDay()+6)%7));
+  let h=hero()+`<div class="sec-title"><h3>本周打卡</h3><small>绿色 = 全部完成</small></div><div class="card"><div class="week">`;
+  for(let i=0;i<7;i++){
+    const s=dayStat(addDays(mon,i)),st=s.future||s.none?'':s.full?'full':s.ok>0?'part':'';
+    h+=`<div class="day">周${DAYS[i]}<i class="${st} ${s.isToday?'today':''}">${st==='full'?'✓':st==='part'?'½':''}</i></div>`;
+  }
+  h+=`</div></div><div class="sec-title"><h3>我的勋章</h3><small>${badges().filter(b=>b.got).length}/${badges().length}</small></div><div class="grid2" style="grid-template-columns:repeat(3,1fr)">`;
+  badges().forEach(b=>h+=`<div class="card badge ${b.got?'':'locked'}"><div class="bi">${b.i}</div><b>${b.n}</b><small>${b.d}</small></div>`);
+  h+=`</div><div class="sec-title"><h3>星星规则</h3></div><div class="card rule">
+    ⭐ 每完成一项任务，家长确认后获得对应星星<br>
+    💯 当天必做任务全部通过，额外奖励 5 颗星<br>
+    🌈 选做任务做了也能拿星星<br>
+    🔥 连续打卡 7 天，额外奖励 20 颗星<br>
+    🎁 星星可以在奖励商店兑换奖励<br>
+    📈 累计星星越多，等级越高</div>`;
+  return h+`</div>`;
+}
+
+// ---------- 家长端 ----------
+function parentHero(){
+  const ok=MUST().filter(t=>rec(t.id).status==='approved').length;
+  return `<div class="wrap"><div class="hero parent">
+    <div class="hero-row"><div class="avatar">${S.kid.avatar}</div>
+      <div><h2>${S.kid.name} 的今日情况</h2><div class="sub">必做已确认 ${ok}/${MUST().length} 项 · 待处理 ${pendingCount()} 条</div></div></div>
+    <div class="stats">
+      <div class="stat"><b>⭐ ${S.kid.stars}</b><span>可用星星</span></div>
+      <div class="stat"><b>🔥 ${S.kid.streak}</b><span>连续天数</span></div>
+      <div class="stat"><b>${S.kid.totalEarned}</b><span>累计获得</span></div>
+    </div></div>`;
+}
+function parentReview(){
+  const pend=S.tasks.filter(t=>rec(t.id).status==='pending');
+  const pr=S.redemptions.filter(r=>r.status==='pending');
+  if(S.pview==='grid')return parentHero()+viewToggle()+grid(true)+'</div>';
+  let h=parentHero()+viewToggle()+`<div class="sec-title"><h3>打卡审核</h3>${pend.length>1?`<button class="btn btn-ok" onclick="approveAll()">全部通过</button>`:'<small>确认后才会发放星星</small>'}</div>`;
+  if(!pend.length) h+=`<div class="card empty"><div>🎉</div>没有待审核的打卡</div>`;
+  pend.forEach(t=>{
+    const r=rec(t.id);
+    h+=`<div class="card review"><div class="top"><div class="ticon" style="background:${t.color}">${t.icon}</div>
+      <div class="tinfo"><b>${t.name}</b><div class="meta">${r.time} 提交 · 通过可得 ⭐×${t.stars}</div>
+      ${r.note?`<div class="note">“${r.note}”</div>`:''}</div></div>
+      <div class="acts"><button class="btn btn-no" onclick="openReject(${t.id})">退回</button><button class="btn btn-ok" onclick="approve(${t.id})">✓ 通过</button></div></div>`;
+  });
+  h+=`<div class="sec-title"><h3>兑换申请</h3><small>不同意会退回星星</small></div>`;
+  if(!pr.length) h+=`<div class="card empty"><div>🧺</div>没有待处理的兑换</div>`;
+  pr.forEach(x=>{
+    const r=reward(x.rewardId);
+    h+=`<div class="card review"><div class="top"><div class="ticon">${r.icon}</div>
+      <div class="tinfo"><b>${r.name}</b><div class="meta">${x.time} 申请 · 花费 ⭐${r.cost}</div></div></div>
+      <div class="acts"><button class="btn btn-no" onclick="redeemDecide(${x.id},false)">暂不同意</button><button class="btn btn-ok" onclick="redeemDecide(${x.id},true)">✓ 同意兑现</button></div></div>`;
+  });
+  h+=`<div class="sec-title"><h3>今日已处理</h3></div><div class="card">`;
+  const done=S.tasks.filter(t=>['approved','rejected'].includes(rec(t.id).status));
+  if(!done.length) h+=`<div class="empty">暂无</div>`;
+  done.forEach(t=>{const r=rec(t.id);h+=`<div class="list-row"><span style="font-size:22px">${t.icon}</span><div class="tinfo"><b>${t.name}</b><div class="meta">${r.status==='approved'?'已通过 +'+t.stars+'⭐':'已退回：'+r.reason}</div></div><span class="tag ${r.status==='approved'?'approved':''}" ${r.status==='rejected'?'style="background:var(--no-soft);color:var(--no)"':''}>${r.status==='approved'?'通过':'退回'}</span></div>`});
+  return h+`</div></div>`;
+}
+function parentTasks(){
+  let h=parentHero()+`<div class="sec-title"><h3>每日任务</h3><small>${MUST().length} 项必做 · ${S.tasks.length-MUST().length} 项选做</small></div><div class="card">
+    <p class="meta" style="font-size:12px;color:var(--muted);margin-bottom:4px">点「必做 / 选做」可以切换。必做决定完成率和全勤奖，选做做了也有星星。</p>`;
+  S.tasks.forEach(t=>h+=`<div class="list-row"><div class="ticon" style="background:${t.color};width:38px;height:38px;font-size:20px">${t.icon}</div><div class="tinfo"><b>${t.name}</b><div class="meta">⭐×${t.stars}</div></div><button class="mtag ${t.must?'on':''}" onclick="toggleMust(${t.id})">${t.must?'必做':'选做'}</button><button class="del" onclick="delTask(${t.id})">✕</button></div>`);
+  h+=`<div class="form"><input id="nt-icon" class="small" placeholder="图标" value="🎯"><input id="nt-name" placeholder="任务名称，如：背单词"><input id="nt-stars" class="small" type="number" placeholder="星" value="2"><select id="nt-must" style="flex:0 0 76px"><option value="0">选做</option><option value="1">必做</option></select></div>
+    <button class="btn btn-go btn-full" style="margin-top:10px" onclick="addTask()">+ 添加任务</button></div>
+    <div class="sec-title"><h3>奖励规则</h3></div><div class="card rule">
+    必做全部通过额外奖励：<b>⭐ 5</b><br>连续 7 天额外奖励：<b>⭐ 20</b><br>打卡截止时间：<b>每天 21:30</b><br>
+    <span style="color:var(--muted);font-size:12px">（正式版里这些都可以修改）</span></div></div>`;
+  return h;
+}
+function parentRewards(){
+  let h=parentHero()+`<div class="sec-title"><h3>奖励商店</h3><small>${S.rewards.length} 个奖励</small></div><div class="card">`;
+  S.rewards.forEach(r=>h+=`<div class="list-row"><span style="font-size:26px">${r.icon}</span><div class="tinfo"><b>${r.name}</b><div class="meta">需要 ⭐${r.cost}</div></div><button class="del" onclick="delReward(${r.id})">✕</button></div>`);
+  h+=`<div class="form"><input id="nr-icon" class="small" value="🎁"><input id="nr-name" placeholder="奖励名称"><input id="nr-cost" class="small" type="number" value="30"></div>
+    <button class="btn btn-go btn-full" style="margin-top:10px" onclick="addReward()">+ 添加奖励</button></div>
+    <div class="sec-title"><h3>手动调整星星</h3><small>表现特别好 / 需要扣分时</small></div>
+    <div class="card"><div class="form" style="margin:0"><input id="adj" type="number" placeholder="如 10 或 -5"><button class="btn btn-go" onclick="adjust()">确定</button></div></div></div>`;
+  return h;
+}
+
+// ---------- 两周打卡表（对应纸质表） ----------
+function viewToggle(){
+  const v=S.role==='kid'?S.kview:S.pview;
+  return`<div class="seg" style="margin-top:14px"><button class="${v==='list'?'on':''}" onclick="setView('list')">${S.role==='kid'?'📋 今日清单':'✅ 审核列表'}</button><button class="${v==='grid'?'on':''}" onclick="setView('grid')">📅 两周打卡表</button></div>`;
+}
+function setView(v){S.role==='kid'?S.kview=v:S.pview=v;render()}
+function moveG(d){S.gOff=Math.max(-8,Math.min(1,S.gOff+d));render()}
+function gridDays(){const s=addDays(TODAY,-((TODAY.getDay()+6)%7)-7+14*S.gOff);return[...Array(14)].map((_,i)=>addDays(s,i))}
+function grid(isParent){
+  const days=gridDays(),stats=days.map(dayStat),md=d=>`${d.getMonth()+1}/${d.getDate()}`;
+  const col=(s,i)=>`${s.isToday?'tdc':''} ${i%7>=5?'we':''}`;
+  let h=`<div class="pnav"><button onclick="moveG(-1)" ${S.gOff<=-8?'disabled':''}>‹</button>
+    <div><b>${md(days[0])} – ${md(days[13])}</b><small>${S.gOff===0?'上周 + 本周':S.gOff>0?'接下来两周 · 可打印空白表':'历史记录'}</small></div>
+    <button onclick="moveG(1)" ${S.gOff>=1?'disabled':''}>›</button></div>
+  <div class="gwrap"><table class="grid"><thead><tr><th class="tn">项目</th>${days.map((d,i)=>`<th class="${col(stats[i],i)}">${stats[i].isToday?'今天':DAYS[(d.getDay()+6)%7]}<small>${md(d)}</small></th>`).join('')}</tr></thead><tbody>`;
+  [...MUST(),...S.tasks.filter(t=>!t.must)].forEach(t=>{
+    h+=`<tr><td class="tn">${t.icon} ${t.name}${t.must?'<i class="must">必</i>':''}</td>`;
+    stats.forEach((s,i)=>{
+      let cls=s.future?'fut':'',mark='';
+      if(s.entries){const st=s.entries.find(e=>e.id===t.id)?.s;
+        if(st==='approved'){cls='ok';mark='✓'}else if(st==='pending'){cls='pend';mark='✓'}else if(st==='rejected'){cls='rej';mark='✗'}else if(s.isToday)cls='can';}
+      h+=`<td class="${col(s,i)}" onclick="cellTap(${t.id},${s.isToday?1:0},${s.future?1:0})"><span class="ck ${cls}">${mark}</span></td>`;
+    });
+    h+='</tr>';
+  });
+  h+=`<tr class="sumrow"><td class="tn">⭐ 当天星星</td>${stats.map((s,i)=>`<td class="${col(s,i)}">${s.stars||''}</td>`).join('')}</tr></tbody></table></div>
+  <div class="legend2"><span><b class="ck ok sm">✓</b>家长已确认</span><span><b class="ck pend sm">✓</b>等家长确认</span><span><b class="ck rej sm">✗</b>被退回</span><span><b class="ck can sm"></b>今天可打卡</span></div>`;
+  if(isParent)h+=`<div class="grid2" style="margin-top:14px"><button class="btn btn-ghost btn-full" onclick="printSheet(true)">🖨️ 打印空白表</button><button class="btn btn-go btn-full" onclick="printSheet(false)">🖨️ 打印带记录</button></div>
+    <p class="demo-note">点黄色 ✓ 审核；点今天的空格 = 孩子在纸上打了勾，直接替他确认</p>`;
+  else h+=`<p class="demo-note">点今天这一列的格子就能打卡，家长确认后变成绿色 ✓</p>`;
+  return h;
+}
+function cellTap(id,today,fut){
+  const st=rec(id).status;
+  if(!today)return toast(fut?'还没到这一天哦':S.role==='kid'?'只能给今天打卡哦':'历史记录（正式版家长可以补记）');
+  if(S.role==='kid'){
+    if(st==='todo'||st==='rejected')openCheckin(id);
+    else toast(st==='pending'?'已提交，等家长确认 ⏳':'这项已经完成啦 ✓');
+  }else{
+    if(st==='pending')openDecide(id);
+    else if(st==='todo'||st==='rejected'){S.records[id]={status:'pending',note:'',time:'家长代记'};approve(id)}
+    else toast('这项已经通过了');
+  }
+}
+function openDecide(id){
+  const t=taskOf(id),r=rec(id);
+  sheet(`<h3>${t.icon} ${t.name}</h3><p>${r.time} 提交${r.note?` · “${esc(r.note)}”`:''} · 通过可得 ⭐×${t.stars}</p>
+    <div class="grid2"><button class="btn btn-no btn-full" onclick="closeSheet();openReject(${id})">退回</button><button class="btn btn-ok btn-full" onclick="closeSheet();approve(${id})">✓ 通过</button></div>`);
+}
+function printSheet(blank){
+  const days=gridDays(),stats=days.map(dayStat),f=d=>`${pad(d.getMonth()+1)}/${pad(d.getDate())}/${d.getFullYear()}`;
+  let h=`<h2>${esc(S.kid.name)}的打卡表　${f(days[0])} - ${f(days[13])}</h2><table><tr><th class="no"></th><th class="pn">项目</th>${days.map(d=>`<th>${DAYS[(d.getDay()+6)%7]}<small>${d.getMonth()+1}/${d.getDate()}</small></th>`).join('')}</tr>`;
+  [...MUST(),...S.tasks.filter(t=>!t.must)].forEach((t,i)=>{
+    h+=`<tr><td class="no">${i+1}</td><td class="pn">${esc(t.name)}${t.must?' ★':''}</td>${stats.map(s=>`<td>${!blank&&s.entries?.find(e=>e.id===t.id)?.s==='approved'?'✓':''}</td>`).join('')}</tr>`;
+  });
+  h+=`</table><p class="pfoot">★ 为必做项目　　完成后打 ✓　　家长签字：______________</p>`;
+  $('#printSheet').innerHTML=h;window.print();
+}
+
+// ---------- 周回顾 / 月回顾 ----------
+function period(mode,off){
+  if(mode==='week'){
+    const mon=addDays(TODAY,-((TODAY.getDay()+6)%7)+7*off),days=[...Array(7)].map((_,i)=>addDays(mon,i)),e=days[6];
+    return{mode,days,key:'w'+dk(mon),label:off===0?'本周':off===-1?'上周':`${mon.getMonth()+1}月${mon.getDate()}日那周`,
+      range:`${mon.getMonth()+1}.${mon.getDate()} – ${e.getMonth()+1}.${e.getDate()}`};
+  }
+  const f=new Date(TODAY.getFullYear(),TODAY.getMonth()+off,1),n=new Date(f.getFullYear(),f.getMonth()+1,0).getDate();
+  return{mode,first:f,days:[...Array(n)].map((_,i)=>new Date(f.getFullYear(),f.getMonth(),i+1)),key:'m'+dk(f),
+    label:off===0?'本月':off===-1?'上个月':`${f.getMonth()+1}月`,range:`${f.getFullYear()}年${f.getMonth()+1}月`};
+}
+function summarize(p){
+  const st=p.days.map(dayStat).filter(s=>!s.future&&!s.none),keys=new Set(p.days.map(dk));
+  const per={},reasons={};let rej=0,run=0,longest=0;
+  st.forEach(s=>{
+    if(s.ok>0){run++;longest=Math.max(longest,run)}else run=0;
+    s.entries.forEach(e=>{
+      (per[e.id]=per[e.id]||{ok:0,total:0}).total++;if(e.s==='approved')per[e.id].ok++;
+      if(e.rej){rej+=e.rej;if(e.reason)reasons[e.reason]=(reasons[e.reason]||0)+1}
+    });
+  });
+  const reds=[...REDEEM_HIST,...S.redemptions].filter(r=>keys.has(r.date)&&r.status!=='rejected');
+  const total=st.reduce((a,s)=>a+s.total,0),ok=st.reduce((a,s)=>a+s.ok,0),extra=st.reduce((a,s)=>a+s.extra,0);
+  return{days:st.length,total,ok,extra,rate:total?Math.round(ok/total*100):0,stars:st.reduce((a,s)=>a+s.stars,0),
+    full:st.filter(s=>s.full).length,longest,rej,per,reds,spent:reds.reduce((a,r)=>a+(reward(r.rewardId)?.cost||0),0),
+    topReason:Object.entries(reasons).sort((a,b)=>b[1]-a[1])[0]?.[0]};
+}
+function setRv(m){S.rv={mode:m,off:0};render()}
+function moveRv(d){S.rv.off=Math.min(0,S.rv.off+d);render()}
+function saveNote(k){S.notes[k]=$('#note-in').value.trim();toast('已保存，孩子在回顾页能看到 💌')}
+function delta(n,unit=''){return n===0?'持平':`${n>0?'↑':'↓'} ${Math.abs(n)}${unit}`}
+
+function recap(isParent){
+  const{mode,off}=S.rv,p=period(mode,off),c=summarize(p),pv=summarize(period(mode,off-1));
+  const u=mode==='week'?'周':'月',minOff=mode==='week'?-16:-3;
+  let h=`<div class="wrap">
+    <div class="seg"><button class="${mode==='week'?'on':''}" onclick="setRv('week')">📅 周回顾</button><button class="${mode==='month'?'on':''}" onclick="setRv('month')">🗓️ 月回顾</button></div>
+    <div class="pnav"><button onclick="moveRv(-1)" ${off<=minOff?'disabled':''}>‹</button>
+      <div><b>${p.label}${isParent?'回顾':'的我'}</b><small>${p.range}${off===0?' · 进行中，统计到今天':''}</small></div>
+      <button onclick="moveRv(1)" ${off>=0?'disabled':''}>›</button></div>`;
+  if(!c.days)return h+`<div class="card empty"><div>📭</div>这段时间还没有打卡记录</div></div>`;
+
+  const praise=c.rate>=90?'太厉害了！你是超级自律小明星 🌟':c.rate>=75?'很棒！大部分任务都坚持下来了 💪':c.rate>=50?'不错哦，再加把劲会更好 🚀':'没关系，我们一起慢慢进步 🌱';
+  h+=`<div class="sum"><div class="sum-top"><div><small>必做完成率</small><div class="big">${c.rate}<em>%</em></div></div>
+      ${pv.days?`<div class="chip">比上${u} ${delta(c.rate-pv.rate,'%')}</div>`:''}</div>
+    ${isParent?`<div class="praise">${c.days} 天里必做完成 ${c.ok}/${c.total} 项，选做 ${c.extra} 次</div>`:`<div class="praise">${praise}</div>`}
+    <div class="stats">
+      <div class="stat"><b>⭐${c.stars}</b><span>获得星星</span></div>
+      <div class="stat"><b>${c.full}</b><span>全勤天数</span></div>
+      <div class="stat"><b>${c.longest}</b><span>最长连续</span></div>
+      <div class="stat"><b>${c.reds.length}</b><span>兑换奖励</span></div>
+    </div></div>`;
+
+  // 每日完成情况
+  h+=`<div class="sec-title"><h3>每日完成情况</h3><small>${mode==='week'?'柱子上方是当天获得的星星':'颜色越深完成越多'}</small></div><div class="card">`;
+  if(mode==='week'){
+    h+=`<div class="bars">`+p.days.map((d,i)=>{const s=dayStat(d),r=s.total?s.ok/s.total:0;
+      return`<div class="bcol"><small>${s.stars?'⭐'+s.stars:''}</small><div class="btrack"><i class="${lvl(s)}" style="height:${r*100}%"></i></div><span class="${s.isToday?'td':''}">${s.isToday?'今天':'周'+DAYS[i]}</span></div>`}).join('')+`</div>`;
+  }else{
+    h+=`<div class="cal">`+DAYS.map(x=>`<div class="h">${x}</div>`).join('')+'<div></div>'.repeat((p.first.getDay()+6)%7)+
+      p.days.map(d=>{const s=dayStat(d);return`<div class="c ${s.future?'fut':lvl(s)} ${s.isToday?'td':''}" title="${s.total?s.ok+'/'+s.total:''}">${d.getDate()}</div>`}).join('')+`</div>`;
+  }
+  h+=`<div class="legend2"><span><i></i>没打卡</span><span><i class="l1"></i>完成一点</span><span><i class="l2"></i>完成一半以上</span><span><i class="l3"></i>全部完成</span></div></div>`;
+
+  // 亮点
+  const optRank=S.tasks.filter(t=>!t.must&&c.per[t.id]?.ok).map(t=>({t,...c.per[t.id]})).sort((a,b)=>b.ok-a.ok);
+  const rank=S.tasks.filter(t=>t.must&&c.per[t.id]?.total).map(t=>({t,...c.per[t.id],r:c.per[t.id].ok/c.per[t.id].total})).sort((a,b)=>b.r-a.r);
+  const best=rank[0],worst=rank[rank.length-1];
+  h+=`<div class="sec-title"><h3>${isParent?`本${u}亮点与问题`:`我的${u}小结`}</h3></div><div class="card">`;
+  if(best)h+=`<div class="hl"><span>🏆</span><div><b>${isParent?'坚持得最好':'我最棒的习惯'}：${best.t.icon} ${best.t.name}</b><small>完成 ${best.ok}/${best.total} 次（${Math.round(best.r*100)}%）</small></div></div>`;
+  if(worst&&worst!==best&&worst.r<.85)h+=`<div class="hl"><span>💪</span><div><b>${isParent?'需要关注':'下次要加油'}：${worst.t.icon} ${worst.t.name}</b><small>完成 ${worst.ok}/${worst.total} 次（${Math.round(worst.r*100)}%）${isParent?' · 可以考虑调整时间或难度':''}</small></div></div>`;
+  if(optRank[0])h+=`<div class="hl"><span>🌈</span><div><b>${isParent?'最积极的选做':'我最爱做的选做'}：${optRank[0].t.icon} ${optRank[0].t.name}</b><small>做了 ${optRank[0].ok} 次 · 选做一共完成 ${c.extra} 次</small></div></div>`;
+  h+=`<div class="hl"><span>⭐</span><div><b>星星收支：获得 ${c.stars}，花掉 ${c.spent}</b><small>本${u}净${c.stars-c.spent>=0?'攒下':'多花'} ${Math.abs(c.stars-c.spent)} 颗星${c.reds.length?` · 兑换了 ${[...new Set(c.reds.map(r=>reward(r.rewardId)?.icon).filter(Boolean))].join('')}`:''}</small></div></div>`;
+  if(c.rej)h+=`<div class="hl"><span>📝</span><div><b>被退回 ${c.rej} 次</b><small>${c.topReason?`最常见原因：「${esc(c.topReason)}」`:''}</small></div></div>`;
+  if(isParent&&pv.days)h+=`<div class="hl"><span>📈</span><div><b>和上${u}比</b><small>完成率 ${delta(c.rate-pv.rate,'%')} · 星星 ${delta(c.stars-pv.stars)} · 全勤 ${delta(c.full-pv.full,' 天')} · 退回 ${delta(c.rej-pv.rej,' 次')}</small></div></div>`;
+  h+=`</div>`;
+
+  // 各项任务
+  h+=`<div class="sec-title"><h3>必做任务完成率</h3></div><div class="card">`+rank.map(x=>{
+    const pc=Math.round(x.r*100),col=x.r>=.85?'var(--ok)':x.r>=.6?'var(--wait)':'var(--no)';
+    return`<div class="trow"><div class="tt"><span>${x.t.icon} ${x.t.name}</span><em>${x.ok}/${x.total} · ${pc}%</em></div><div class="tbar"><i style="width:${pc}%;background:${col}"></i></div></div>`}).join('')+`</div>`;
+  if(optRank.length)h+=`<div class="sec-title"><h3>选做任务</h3><small>${c.days} 天里做了几次</small></div><div class="card">`+optRank.map(x=>`<div class="trow"><div class="tt"><span>${x.t.icon} ${x.t.name}</span><em>${x.ok} 次</em></div><div class="tbar"><i style="width:${Math.min(100,x.ok/c.days*100)}%;background:var(--blue)"></i></div></div>`).join('')+`</div>`;
+
+  // 家长寄语
+  const note=S.notes[p.key]||'';
+  if(isParent)h+=`<div class="sec-title"><h3>💌 给孩子的${u}寄语</h3><small>孩子在回顾页能看到</small></div><div class="card">
+    <textarea id="note-in" class="ta" rows="3" placeholder="夸夸孩子这${u}做得好的地方，再说说下${u}的小目标">${esc(note)}</textarea>
+    <button class="btn btn-go btn-full" onclick="saveNote('${p.key}')">保存寄语</button></div>`;
+  else if(note)h+=`<div class="sec-title"><h3>💌 爸爸妈妈想对你说</h3></div><div class="card letter"><p>${esc(note)}</p></div>`;
+  return h+`</div>`;
+}
+
+// ---------- 交互 ----------
+function switchRole(r){
+  if(r===S.role)return;
+  if(r==='parent'){
+    sheet(`<h3>🔒 家长验证</h3><p>输入家长密码进入审核（演示密码：1234）</p>
+      <input id="pin" class="pin" maxlength="4" inputmode="numeric" autofocus>
+      <button class="btn btn-go btn-full" style="margin-top:14px" onclick="checkPin()">进入家长模式</button>`);
+    setTimeout(()=>$('#pin')&&$('#pin').focus(),100);
+  }else{S.role='kid';render()}
+}
+function checkPin(){
+  if($('#pin').value==='1234'){closeSheet();S.role='parent';render();toast('欢迎，家长 👋')}
+  else{$('#pin').value='';toast('密码不对哦')}
+}
+function openCheckin(id){
+  const t=S.tasks.find(x=>x.id===id);
+  sheet(`<h3>${t.icon} ${t.name}</h3><p>完成后提交，家长确认就能拿到 ⭐×${t.stars}</p>
+    <textarea id="note" rows="3" placeholder="说说你做了什么（可以不写）"></textarea>
+    <div class="photo">📷 上传照片（正式版支持）</div>
+    <button class="btn btn-go btn-full" onclick="submitCheckin(${id})">我完成啦！提交给家长</button>`);
+}
+function submitCheckin(id){
+  const d=new Date();
+  S.records[id]={status:'pending',note:$('#note').value.trim(),time:`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+  closeSheet();render();toast('已提交，等家长确认 ⏳');
+}
+function approve(id,silent){
+  const t=S.tasks.find(x=>x.id===id);
+  S.records[id].status='approved';
+  S.kid.stars+=t.stars;S.kid.totalEarned+=t.stars;
+  if(!silent){burst();toast(`已通过，发放 ⭐×${t.stars}`)}
+  checkBonus();render();
+}
+function approveAll(){
+  let sum=0;S.tasks.filter(t=>rec(t.id).status==='pending').forEach(t=>{sum+=t.stars;approve(t.id,true)});
+  burst();toast(`全部通过，发放 ⭐×${sum}`);
+}
+function checkBonus(){
+  if(!S.bonusToday&&MUST().every(t=>rec(t.id).status==='approved')){
+    S.bonusToday=true;S.kid.stars+=5;S.kid.totalEarned+=5;
+    setTimeout(()=>{burst();toast('💯 今日全勤！额外奖励 ⭐×5')},1400);
+  }
+}
+function openReject(id){
+  sheet(`<h3>退回这次打卡</h3><p>告诉孩子原因，孩子可以重新打卡</p>
+    <textarea id="reason" rows="3" placeholder="例如：字写得有点潦草，再认真检查一遍吧"></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px">
+      ${['还没做完哦','再认真一点','时间不够'].map(s=>`<button class="btn btn-ghost" onclick="$('#reason').value='${s}'">${s}</button>`).join('')}</div>
+    <button class="btn btn-full" style="background:var(--no);color:#fff" onclick="doReject(${id})">确认退回</button>`);
+}
+function doReject(id){
+  S.records[id].status='rejected';S.records[id].reason=$('#reason').value.trim()||'再试一次吧';
+  closeSheet();render();toast('已退回');
+}
+function redeem(id){
+  const r=reward(id);
+  sheet(`<h3>${r.icon} 兑换「${r.name}」</h3><p>将花费 ⭐${r.cost}，家长同意后就能兑现。如果家长不同意，星星会退回。</p>
+    <button class="btn btn-go btn-full" onclick="doRedeem(${id})">确定兑换</button>`);
+}
+function doRedeem(id){
+  const r=reward(id);S.kid.stars-=r.cost;
+  S.redemptions.push({id:Date.now(),rewardId:id,status:'pending',time:'刚刚',date:dk(TODAY)});
+  closeSheet();render();toast('已申请，等家长同意 🎁');
+}
+function redeemDecide(id,ok){
+  const x=S.redemptions.find(r=>r.id===id);x.status=ok?'approved':'rejected';
+  if(!ok)S.kid.stars+=reward(x.rewardId).cost;
+  render();toast(ok?'已同意兑现 🎉':'已拒绝，星星已退回');
+}
+function addTask(){
+  const name=$('#nt-name').value.trim();if(!name)return toast('请填写任务名称');
+  S.tasks.push({id:Date.now(),icon:$('#nt-icon').value||'🎯',name,stars:+$('#nt-stars').value||1,must:$('#nt-must').value==='1',color:COLORS[S.tasks.length%6]});
+  render();toast('任务已添加');
+}
+function toggleMust(id){const t=taskOf(id);t.must=!t.must;render();toast(`「${t.name}」改为${t.must?'必做':'选做'}`)}
+function delTask(id){S.tasks=S.tasks.filter(t=>t.id!==id);render()}
+function addReward(){
+  const name=$('#nr-name').value.trim();if(!name)return toast('请填写奖励名称');
+  S.rewards.push({id:Date.now(),icon:$('#nr-icon').value||'🎁',name,cost:+$('#nr-cost').value||10});
+  render();toast('奖励已添加');
+}
+function delReward(id){S.rewards=S.rewards.filter(r=>r.id!==id);render()}
+function adjust(){
+  const n=parseInt($('#adj').value);if(!n)return;
+  S.kid.stars=Math.max(0,S.kid.stars+n);if(n>0)S.kid.totalEarned+=n;
+  render();toast(n>0?`奖励 ⭐×${n}`:`扣除 ⭐×${-n}`);
+}
+
+// ---------- 小工具 ----------
+function sheet(html){$('#sheet').innerHTML=html;$('#mask').classList.add('show')}
+function closeSheet(){$('#mask').classList.remove('show')}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
+function burst(){
+  for(let i=0;i<16;i++){
+    const e=document.createElement('div');e.className='burst';e.textContent=['⭐','✨','🌟'][i%3];
+    e.style.left=innerWidth/2+'px';e.style.top=innerHeight/2+'px';
+    const a=Math.random()*Math.PI*2,d=100+Math.random()*120;
+    e.style.setProperty('--dx',Math.cos(a)*d+'px');e.style.setProperty('--dy',Math.sin(a)*d+'px');
+    document.body.appendChild(e);setTimeout(()=>e.remove(),1000);
+  }
+}
+// 初始化：根据历史算连续天数、累计星星，预置两条家长寄语
+(function(){
+  let n=0;for(let i=1;i<=120;i++){if(dayStat(addDays(TODAY,-i)).ok>0)n++;else break}
+  S.kid.streak=n+(countBy('approved')>0?1:0);
+  S.kid.totalEarned=Object.keys(HIST).reduce((a,k)=>a+dayStat(new Date(k+'T00:00')).stars,0)+dayStat(TODAY).stars;
+  S.notes[period('week',-1).key]='这周阅读每天都坚持了，爸爸妈妈特别骄傲！练琴要再加把劲哦，周末带你去公园放风筝 🪁';
+  S.notes[period('month',-1).key]='上个月整体很棒！作业几乎每天都按时完成。这个月我们一起把整理书包也养成习惯吧 🎒';
+})();
+render();
+</script>
+</body>
+</html>

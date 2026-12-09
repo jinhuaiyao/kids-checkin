@@ -1,0 +1,35 @@
+# 用法见 README：
+#   已有 Nginx 等反向代理：docker compose up -d --build              （只启动 app，监听 127.0.0.1:APP_PORT）
+#   全新 VPS，用自带 Caddy：docker compose --profile caddy up -d --build（自动 HTTPS，需要在 .env 设置 DOMAIN）
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      TZ_NAME: Asia/Shanghai
+      TRUST_PROXY: "1"            # 前面有反向代理，读取真实 IP 和 https
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    volumes:
+      - appdata:/data             # 数据库 + 每天自动备份（data/backups，保留 14 天）
+
+  caddy:
+    profiles: ["caddy"]
+    image: caddy:2.8
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  appdata:
+  caddy_data:
+  caddy_config:

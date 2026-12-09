@@ -1,0 +1,12 @@
+{
+  "name": "星星打卡",
+  "short_name": "星星打卡",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF8EC",
+  "theme_color": "#FF8A3D",
+  "icons": [
+    {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml"},
+    {"src": "/icon-180.png", "sizes": "180x180", "type": "image/png"}
+  ]
+}

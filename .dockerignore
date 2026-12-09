@@ -1,0 +1,7 @@
+data
+docs
+tests
+.env
+*.db
+__pycache__
+instances/*.env

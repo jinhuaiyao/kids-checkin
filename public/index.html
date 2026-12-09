@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF8A3D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="星星打卡">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/app.css">
+<title>星星打卡</title>
+</head>
+<body>
+<div class="app">
+  <div class="topbar" id="topbar"><div class="logo">⭐ 星星打卡</div></div>
+  <div id="kidbar"></div>
+  <div id="view"><div class="empty" style="padding-top:120px">加载中…</div></div>
+  <nav class="tabbar" id="tabbar" hidden></nav>
+</div>
+<div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<div id="printSheet"></div>
+<script src="/app.js"></script>
+</body>
+</html>

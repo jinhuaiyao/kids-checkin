@@ -1,0 +1,23 @@
+# 不用 Docker 时的 systemd 服务文件。
+# 复制到 /etc/systemd/system/kids-checkin.service，按需修改路径，然后：
+#   sudo systemctl daemon-reload && sudo systemctl enable --now kids-checkin
+[Unit]
+Description=Star check-in for kids
+After=network.target
+
+[Service]
+User=checkin
+WorkingDirectory=/opt/kids-checkin
+Environment=DATA_DIR=/opt/kids-checkin/data
+Environment=HOST=127.0.0.1
+Environment=PORT=8080
+Environment=TZ_NAME=Asia/Shanghai
+Environment=TRUST_PROXY=1
+ExecStart=/usr/bin/python3 server/app.py
+Restart=always
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/kids-checkin/data
+
+[Install]
+WantedBy=multi-user.target
